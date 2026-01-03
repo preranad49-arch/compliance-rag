@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🚀 Compliance RAG Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        .glass { backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="min-h-screen p-8 text-white">
+    <div class="max-w-2xl mx-auto">
+        <div class="glass bg-white/10 backdrop-blur-xl rounded-2xl p-8 border border-white/20">
+            <h1 class="text-4xl font-bold text-cyan-400 mb-6 text-center">🏛️ Compliance Q&A</h1>
+            <p class="text-center text-gray-300 mb-8">Instant answers from GDPR, HIPAA, SOX with citations</p>
+            
+            <div class="space-y-4">
+                <textarea id="question" rows="4" 
+                    class="w-full p-4 bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                    placeholder="Ask: 'What does GDPR Article 15 say about data access?'"></textarea>
+                
+                <select id="regulation" class="w-full p-4 bg-white/5 border border-white/20 rounded-xl text-white">
+                    <option value="">All Regulations (GDPR, HIPAA, SOX)</option>
+                    <option value="GDPR">GDPR (EU)</option>
+                    <option value="HIPAA">HIPAA (US)</option>
+                    <option value="SOX">SOX (US)</option>
+                </select>
+                
+                <button id="askBtn" class="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 p-4 rounded-xl font-bold text-lg transition-all duration-200">
+                    🚀 Ask Compliance Bot
+                </button>
+            </div>
+            
+            <div id="loading" class="hidden mt-6 p-6 text-center">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-400"></div>
+                <p class="mt-2 text-gray-300">Searching official regulations...</p>
+            </div>
+            
+            <div id="answer" class="mt-6 hidden">
+                <div class="bg-gradient-to-r from-cyan-500/10 to-blue-500/10 p-6 rounded-xl border-l-4 border-cyan-400">
+                    <h3 class="text-xl font-bold mb-4 text-cyan-300">📄 Answer</h3>
+                    <div id="answerText" class="mb-6 text-lg leading-relaxed"></div>
+                    
+                    <div id="citations" class="space-y-3"></div>
+                    
+                    <div id="confidence" class="mt-6 p-3 rounded-lg font-bold inline-block"></div>
+                </div>
+            </div>
+            
+            <div class="mt-8 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl text-sm">
+                ⚠️ <strong>Disclaimer:</strong> Informational only. Not legal advice. Consult compliance attorney.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('askBtn').onclick = async () => {
+            const question = document.getElementById('question').value;
+            const regulation = document.getElementById('regulation').value;
+            
+            if (!question.trim()) {
+                alert('Please enter a question!');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('answer').classList.add('hidden');
+            
+            try {
+                const res = await fetch('http://localhost:8000/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text: question, regulation})
+                });
+                
+                const data = await res.json();
+                
+                // Answer
+                document.getElementById('answerText').innerHTML = data.answer.replace(/\n/g, '<br>');
+                
+                // Citations
+                const citationsDiv = document.getElementById('citations');
+                citationsDiv.innerHTML = '';
+                data.citations.forEach(c => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 bg-white/5 rounded-lg border border-white/10';
+                    div.innerHTML = `
+                        <div class="font-bold text-cyan-300">${c.regulation} ${c.article}</div>
+                        <div class="text-sm text-gray-300">${c.jurisdiction}</div>
+                        <div class="mt-2 italic text-sm">"${c.snippet}"</div>
+                    `;
+                    citationsDiv.appendChild(div);
+                });
+                
+                // Confidence
+                const confDiv = document.getElementById('confidence');
+                const colors = {High: 'bg-green-500', Medium: 'bg-yellow-500', Low: 'bg-red-500'};
+                confDiv.className = `text-white px-4 py-2 rounded-lg ${colors[data.confidence] || 'bg-gray-500'}`;
+                confDiv.textContent = `Confidence: ${data.confidence}`;
+                
+                // Show result
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('answer').classList.remove('hidden');
+                
+            } catch(e) {
+                alert('Error: ' + e.message);
+                document.getElementById('loading').classList.add('hidden');
+            }
+        };
+    </script>
+</body>
+</html>

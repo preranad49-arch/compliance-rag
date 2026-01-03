@@ -1,0 +1,11 @@
+# Python environment
+venv/
+__pycache__/
+*.pyc
+
+# ChromaDB data
+chromadb/
+
+# VS Code settings
+.vscode/
+
