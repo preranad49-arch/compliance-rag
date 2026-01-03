@@ -46,7 +46,7 @@ Language: Python 3.11
 
 📦 Installation
 1️⃣ Clone the project
-git clone <your-repo-url>
+git clone https://github.com/preranad49-arch/compliance-rag.git
 cd compliance-rag
 
 2️⃣ Create virtual environment (recommended)
@@ -69,18 +69,18 @@ Local embeddings are used.
 
 Start the backend server:
 
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+uvicorn main:app --reload --host 127.0.0.1 --port 8001
 
 
 Server will run at:
 
-http://127.0.0.1:8000
+http://127.0.0.1:8001
 
 📖 API Documentation (Swagger)
 
 Open in browser:
 
-http://127.0.0.1:8000/docs
+http://127.0.0.1:8001/docs
 
 🧪 Testing the Q&A Endpoint
 Example Request
